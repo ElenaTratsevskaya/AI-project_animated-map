@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Объекты в Санкт-Петербурге, связанные с именем В.В. Маяковского</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body {
+            background: #d4c5ad;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f5efe6;
+            padding: 0;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-title {
+            background: #3a3a3a;
+            padding: 20px 20px 16px 20px;
+            border-bottom: 4px solid #cc0000;
+            margin: 0;
+        }
+        .header-title h1 {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 1.2;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 0;
+            padding: 0;
+        }
+        .header-title h1 .line1 {
+            display: block;
+            font-size: 26px;
+            letter-spacing: 4px;
+        }
+        .header-title h1 .line2 {
+            display: block;
+            font-size: 22px;
+            color: #cccccc;
+            letter-spacing: 3px;
+        }
+
+        #controls {
+            margin: 0;
+            display: flex;
+            gap: 0;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f5efe6;
+            padding: 0;
+            border-bottom: 2px solid #3a3a3a;
+            position: relative;
+            z-index: 1;
+        }
+        #controls button {
+            padding: 10px 22px;
+            background: #cc0000;
+            color: #ffffff;
+            border: none;
+            border-radius: 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: none;
+            margin: 0;
+            position: relative;
+        }
+        #controls button::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #3a3a3a;
+        }
+        #controls button:hover {
+            background: #990000;
+            transform: none;
+            box-shadow: none;
+        }
+        #controls button:disabled {
+            opacity: 0.4;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+        #tour-progress {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: #3a3a3a;
+            padding: 10px 18px;
+            background: transparent;
+            display: inline-block;
+            letter-spacing: 1px;
+            margin: 0;
+            border-left: none;
+        }
+
+        #map { 
+            height: 600px; 
+            width: 100%; 
+            border: none;
+            border-top: 2px solid #3a3a3a;
+            border-bottom: 4px solid #cc0000;
+            border-radius: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .map-caption {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0;
+            text-align: right;
+            margin: 0;
+            padding: 0 16px 0 0;
+            height: 36px;
+            color: #ffffff;
+            background: #3a3a3a;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+            line-height: 36px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .map-caption .copyright {
+            font-size: 11px;
+            color: #aaaaaa;
+            letter-spacing: 0.5px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .custom-popup .leaflet-popup-content-wrapper {
+            background: #cc0000;
+            color: #ffffff;
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            max-width: 323px !important;
+        }
+        .custom-popup .leaflet-popup-tip { 
+            background: #cc0000;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        .custom-popup .leaflet-popup-content {
+            font-size: 13px;
+            line-height: 1.4;
+            min-width: 230px;
+            max-width: 323px !important;
+            color: #ffffff;
+            margin: 10px 12px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        .popup-image {
+            width: 100%;
+            border: none;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            margin: 4px 0 6px 0;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            display: block;
+        }
+        .popup-image.external {
+            max-height: 180px;
+            object-fit: cover;
+        }
+        .popup-image.yours {
+            max-height: none;
+            object-fit: contain;
+            height: auto;
+        }
+        
+        .popup-image:hover {
+            opacity: 0.85;
+        }
+        .popup-credit { 
+            font-size: 9px; 
+            color: #ffdddd; 
+            text-align: right;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 4px;
+        }
+        .popup-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 2px;
+            color: #cccccc !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .popup-address {
+            color: #ffdddd;
+            font-size: 12px;
+        }
+        .popup-address .pin { color: #dddddd; }
+        .popup-fact {
+            color: #ffdddd;
+            font-size: 12px;
+            margin: 4px 0 2px 0;
+            padding: 4px 8px;
+            background: rgba(255,255,255,0.08);
+            border-left: 3px solid #1a1a1a;
+            min-height: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        .typewriter {
+            overflow: hidden;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        .typewriter .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #ffdddd;
+            margin-left: 2px;
+            animation: blink 0.7s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .popup-noimage { color: #ffdddd; font-style: italic; margin: 4px 0; }
+        .popup-divider {
+            border: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.15);
+            margin: 4px 0 6px 0;
+        }
+
+        .leaflet-control-zoom {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+        .leaflet-control-zoom a {
+            background: #cc0000 !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-bottom: 2px solid #3a3a3a !important;
+            font-family: 'Courier New', Courier, monospace !important;
+            font-weight: bold !important;
+            font-size: 18px !important;
+            line-height: 30px !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            width: 34px !important;
+            height: 34px !important;
+            position: relative;
+        }
+        .leaflet-control-zoom a:last-child {
+            border-bottom: none !important;
+        }
+        .leaflet-control-zoom a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #3a3a3a;
+        }
+        .leaflet-control-zoom a:last-child::after {
+            display: none;
+        }
+        .leaflet-control-zoom a:hover {
+            background: #990000 !important;
+            color: #ffffff !important;
+        }
+        .leaflet-control-zoom a:active {
+            background: #660000 !important;
+        }
+        .leaflet-control-zoom-in {
+            border-bottom: 2px solid #3a3a3a !important;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.92);
+            z-index: 9999;
+            cursor: pointer;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 80%;
+            object-fit: contain;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .lightbox .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #fff;
+            font-size: 40px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: 0.2s;
+            background: none;
+            border: none;
+        }
+        .lightbox .close-btn:hover {
+            color: #cc0000;
+        }
+        .lightbox .caption {
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 15px;
+            text-align: center;
+            max-width: 80%;
+        }
+        #status { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-title">
+            <h1>
+                <span class="line1">Объекты в Санкт-Петербурге,</span>
+                <span class="line2">связанные с именем В.В. Маяковского</span>
+            </h1>
+        </div>
+        
+        <div id="controls">
+            <button id="startTourBtn">▶️ Запустить</button>
+            <button id="pauseTourBtn" disabled>⏸️ Пауза</button>
+            <button id="stopTourBtn" disabled>⏹️ Остановить</button>
+            <span id="tour-progress">0 / 11</span>
+        </div>
+        
+        <div id="map"></div>
+        <div class="map-caption">
+            <span class="copyright">© Elena Tr.</span>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <button class="close-btn" id="closeLightbox">✕</button>
+        <img id="lightboxImg" src="" alt="Увеличенное фото" />
+        <div class="caption" id="lightboxCaption"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. ЛАЙТБОКС
+        // ============================================================
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+
+        function openLightbox(src, caption) {
+            lightboxImg.src = src;
+            lightboxCaption.textContent = caption || '';
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === this) closeLightbox();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ============================================================
+        // 2. КАРТА — CartoDB Light (light_all) — БЕЖЕВЫЙ СТИЛЬ
+        // ============================================================
+        const map = L.map('map', {
+            fadeAnimation: false,
+            zoomAnimation: false,
+            markerZoomAnimation: false
+        }).setView([59.9343, 30.3351], 12);
+
+        // Используем CartoDB Light (light_all) — бежевый/кремовый фон, минимум POI
+        const beigeLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; CartoDB',
+            subdomains: 'abcd',
+            maxZoom: 19,
+            minZoom: 1
+        }).addTo(map);
+
+        // ============================================================
+        // 3. ПЕЧАТНАЯ МАШИНКА
+        // ============================================================
+        function typeWriter(element, text, speed, callback) {
+            if (!element) return;
+            element.textContent = '';
+            let index = 0;
+            
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor';
+            element.appendChild(cursor);
+            
+            function type() {
+                if (index < text.length) {
+                    const char = text.charAt(index);
+                    const textNode = document.createTextNode(char);
+                    element.insertBefore(textNode, cursor);
+                    index++;
+                    setTimeout(type, speed);
+                } else {
+                    if (cursor.parentNode) {
+                        cursor.parentNode.removeChild(cursor);
+                    }
+                    if (callback) callback();
+                }
+            }
+            type();
+        }
+
+        // ============================================================
+        // 4. ДАННЫЕ
+        // ============================================================
+        const points = [
+            { 
+                name: 'Станция метро<br>«Маяковская»', 
+                address: 'Невский пр., 71', 
+                lat: 59.9317, lng: 30.3552,
+                fact: 'Открыта в 1967 году. В вестибюле — мозаичное панно и барельеф поэта.',
+                img: 'https://allwebs.ru/images/2026/08/11/403327af140f8fb441bdf766ec0320c8.jpg',
+                author: null,
+                caption: 'Станция метро «Маяковская»'
+            },
+            { 
+                name: 'Библиотека<br>им. В.В. Маяковского', 
+                address: 'наб. р. Фонтанки, 44-46', 
+                lat: 59.93264332971818, lng: 30.34365295345544,
+                fact: 'Крупнейшая публичная библиотека. Имя присвоено в 1953 году.',
+                img: 'https://allwebs.ru/images/2026/08/11/f465d7488e40daa3e272df829ed77cf3.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Библиотека им. В.В. Маяковского, фасад со стороны Фонтанки'
+            },
+            { 
+                name: 'Гостиница «Пале-Рояль»', 
+                address: 'ул. Пушкинская, 20', 
+                lat: 59.92707051861141, lng: 30.356125397634358,
+                fact: 'Первый петербургский адрес поэта. Он жил здесь, когда приехал из Москвы в 1912 году.',
+                img: 'https://allwebs.ru/images/2026/08/11/26486601a86b13ea9d7b686d3bbc290f.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Гостиница «Пале-Рояль» на Пушкинской улице'
+            },
+            { 
+                name: 'Троицкий театр', 
+                address: 'ул. Рубинштейна, 18', 
+                lat: 59.930317389367644, lng: 30.345109812977885,
+                fact: 'Здесь состоялось одно из первых публичных выступлений поэта в 1912 году.',
+                img: 'https://allwebs.ru/images/2026/08/11/6a9d26b0e26902fab2b7193a11729cba.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Троицкий театр на улице Рубинштейна'
+            },
+            { 
+                name: 'Арт-кафе<br>«Бродячая собака»', 
+                address: 'Итальянская ул., 4', 
+                lat: 59.93716767022486, lng: 30.328960611127552,
+                fact: 'Место скандального выступления в 1915 году. Маяковский впервые прочитал «Вам!».',
+                img: 'https://allwebs.ru/images/2026/08/11/7397cb4006c2ba56e8eccd696cfa4107.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Арт-кафе «Бродячая собака» на Итальянской улице'
+            },
+            { 
+                name: 'Дом Бриков', 
+                address: 'ул. Жуковского, 7', 
+                lat: 59.93591562087615, lng: 30.351355211127398,
+                fact: 'Здесь жила Лиля Брик — главная муза и вдохновение поэта. С 1915 года он стал постоянным гостем.',
+                img: 'https://allwebs.ru/images/2026/08/11/de960ef2e993093d29646371c5218167.jpg',
+                author: null,
+                caption: 'Дом Бриков на улице Жуковского'
+            },
+            { 
+                name: 'Дом, где жил<br>Маяковский', 
+                address: 'ул. Маяковского, 52', 
+                lat: 59.94308357969338, lng: 30.35510751297882,
+                fact: 'Здесь поэт жил с 1915 по 1918 год. Написал поэмы «Флейта-позвоночник», «Человек».',
+                img: 'https://allwebs.ru/images/2026/08/11/e99355eacefdfbcef0441bc0eddb4b6d.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Дом на улице Маяковского, 52 — последнее петербургское жилище поэта'
+            },
+            { 
+                name: 'Дом печати', 
+                address: 'наб. р. Фонтанки, 7', 
+                lat: 59.93739071727658, lng: 30.34246318414261,
+                fact: '14 апреля 1930 года здесь узнали о трагической гибели Маяковского.',
+                img: 'https://allwebs.ru/images/2026/08/11/b92daf67c910b694f4be5d39b3e37f2a.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Дом печати на набережной Фонтанки, 7'
+            },
+            { 
+                name: 'Улица Маяковского', 
+                address: 'в центре, от Невского пр. до ул. Чайковского', 
+                lat: 59.93790126879853, lng: 30.355175284142568,
+                fact: 'Бывшая Надеждинская улица. Переименована в 1936 году в честь поэта.',
+                img: 'https://allwebs.ru/images/2026/08/11/7bbc3eb85c1958c42e3c15b43cd90477.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Улица Маяковского в центре Петербурга'
+            },
+            { 
+                name: 'Сад Владимира Маяковского', 
+                address: 'пересечение ул. Маяковского и ул. Некрасова', 
+                lat: 59.93877596451995, lng: 30.35486318414266,
+                fact: 'Зелёная зона в центре города, где находится памятник поэту.',
+                img: 'https://allwebs.ru/images/2026/08/11/e62698fb2f835707325edbd8bcdad592.jpg',
+                author: null,
+                caption: 'Сад Маяковского в центре Петербурга'
+            },
+            { 
+                name: 'Памятник<br>В.В. Маяковскому', 
+                address: 'Сад Маяковского', 
+                lat: 59.93877596451995, lng: 30.35486318414266,
+                fact: 'Бюст установлен в 1957 году на пересечении улиц Маяковского и Некрасова.',
+                img: 'https://allwebs.ru/images/2026/08/11/00762bc55371492b73fdfa5fea1e38f4.webp',
+                author: 'Фото: Елена Трацевская',
+                caption: 'Памятник В.В. Маяковскому в Саду Маяковского'
+            }
+        ];
+
+        // ============================================================
+        // 5. МАРКЕРЫ
+        // ============================================================
+        const redIcon = L.icon({
+            iconUrl: 'https://cdn.rawgit.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        const markers = [];
+        points.forEach((p, idx) => {
+            const addressWithPin = p.address.replace('📍', '<span class="pin">📍</span>');
+            
+            const imageClass = p.author ? 'popup-image yours' : 'popup-image external';
+            
+            const imageHtml = `
+                <img class="${imageClass}" 
+                     src="${p.img}" 
+                     alt="${p.name}" 
+                     onclick="openLightbox('${p.img}', '${p.caption || p.name}')" 
+                     onerror="this.style.display='none'" />
+            `;
+            
+            const creditHtml = p.author 
+                ? `<div class="popup-credit">${p.author}</div>` 
+                : `<div class="popup-credit">Фото: внешний источник</div>`;
+            
+            const popupContent = `
+                <div class="popup-title">${p.name}</div>
+                <div class="popup-address">${addressWithPin}</div>
+                <hr class="popup-divider">
+                ${imageHtml}
+                ${creditHtml}
+                <div class="popup-fact" id="fact-${idx}">${p.fact}</div>
+            `;
+            
+            const marker = L.marker([p.lat, p.lng], { icon: redIcon })
+                .addTo(map)
+                .bindPopup(popupContent, { 
+                    className: 'custom-popup', 
+                    maxWidth: 323,
+                    minWidth: 230
+                });
+            
+            markers.push({ 
+                marker, 
+                lat: p.lat, 
+                lng: p.lng, 
+                name: p.name,
+                index: idx,
+                fact: p.fact
+            });
+        });
+
+        window.openLightbox = openLightbox;
+
+        // ============================================================
+        // 6. ПРИБЛИЖЕНИЕ
+        // ============================================================
+        function flyToPoint(lat, lng, isFirst) {
+            const containerHeight = map.getContainer().clientHeight;
+            const offsetPercent = isFirst ? 0.15 : 0.25;
+            const offsetPixels = containerHeight * offsetPercent;
+            const pointInPixels = map.latLngToContainerPoint([lat, lng]);
+            const newCenterPixels = L.point(pointInPixels.x, pointInPixels.y - offsetPixels);
+            const newCenter = map.containerPointToLatLng(newCenterPixels);
+            const zoomLevel = isFirst ? 15.8 : 16.3;
+            map.flyTo(newCenter, zoomLevel, { duration: 1.2 });
+        }
+
+        // ============================================================
+        // 7. ЭКСКУРСИЯ — С ИСПРАВЛЕННОЙ ЛОГИКОЙ ПАУЗЫ
+        // ============================================================
+        let tourRunning = false;
+        let currentStep = 0;
+        let timeoutId = null;
+        let isPaused = false;
+        let pauseStep = 0;
+        let remainingTime = 0; // оставшееся время до перехода
+        let pauseStartTime = 0;
+
+        const progressEl = document.getElementById('tour-progress');
+        const startBtn = document.getElementById('startTourBtn');
+        const pauseBtn = document.getElementById('pauseTourBtn');
+        const stopBtn = document.getElementById('stopTourBtn');
+
+        function showStep(stepIndex) {
+            if (isPaused) {
+                pauseStep = stepIndex;
+                return;
+            }
+
+            if (stepIndex >= markers.length) {
+                progressEl.textContent = `${markers.length} / ${markers.length}`;
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                stopBtn.disabled = true;
+                tourRunning = false;
+                map.flyTo([59.9343, 30.3351], 12, { duration: 1.5 });
+                return;
+            }
+
+            const data = markers[stepIndex];
+            const marker = data.marker;
+
+            progressEl.textContent = `${stepIndex + 1} / ${markers.length}`;
+
+            const isFirst = (stepIndex === 0);
+            flyToPoint(data.lat, data.lng, isFirst);
+
+            setTimeout(() => {
+                if (isPaused) return;
+                marker.openPopup();
+                
+                const factElement = document.getElementById(`fact-${stepIndex}`);
+                if (factElement) {
+                    typeWriter(factElement, data.fact, 40);
+                }
+            }, 1500);
+
+            // Таймер на 7 секунд
+            const timerDuration = 7000;
+            remainingTime = timerDuration;
+            pauseStartTime = Date.now();
+
+            timeoutId = setTimeout(() => {
+                if (isPaused) return;
+                marker.closePopup();
+                currentStep = stepIndex + 1;
+                showStep(currentStep);
+            }, timerDuration);
+        }
+
+        function startTour() {
+            if (tourRunning) return;
+            
+            if (timeoutId) clearTimeout(timeoutId);
+            
+            map.flyTo([59.9343, 30.3351], 12, { duration: 0.8 });
+            
+            currentStep = 0;
+            isPaused = false;
+            tourRunning = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            pauseBtn.textContent = '⏸️ Пауза';
+            stopBtn.disabled = false;
+            progressEl.textContent = `0 / ${markers.length}`;
+            
+            markers.forEach(m => m.marker.closePopup());
+            
+            setTimeout(() => {
+                if (tourRunning) {
+                    map.flyTo([59.9317, 30.3552], 15.8, { duration: 1.2 });
+                    setTimeout(() => {
+                        if (tourRunning) showStep(0);
+                    }, 1400);
+                }
+            }, 1500);
+        }
+
+        function togglePause() {
+            if (!tourRunning) return;
+            
+            isPaused = !isPaused;
+            if (isPaused) {
+                // ПАУЗА: останавливаем таймер, подсказка остаётся
+                pauseBtn.textContent = '▶️ Продолжить';
+                if (timeoutId) {
+                    clearTimeout(timeoutId);
+                    timeoutId = null;
+                    // Вычисляем оставшееся время
+                    const elapsed = Date.now() - pauseStartTime;
+                    remainingTime = Math.max(0, remainingTime - elapsed);
+                    // Добавляем +1 секунду к оставшемуся времени
+                    remainingTime += 1000;
+                }
+                pauseStep = currentStep;
+            } else {
+                // ПРОДОЛЖИТЬ: сразу переходим на следующий объект
+                pauseBtn.textContent = '⏸️ Пауза';
+                
+                // Закрываем текущий попап
+                if (currentStep < markers.length) {
+                    markers[currentStep].marker.closePopup();
+                }
+                
+                // Переходим на следующий объект
+                currentStep = pauseStep + 1;
+                showStep(currentStep);
+            }
+        }
+
+        function stopTour() {
+            tourRunning = false;
+            isPaused = false;
+            pauseBtn.textContent = '⏸️ Пауза';
+            if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+            markers.forEach(m => m.marker.closePopup());
+            
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            progressEl.textContent = `${currentStep} / ${markers.length}`;
+            map.flyTo([59.9343, 30.3351], 12, { duration: 0.8 });
+        }
+
+        document.getElementById('startTourBtn').addEventListener('click', startTour);
+        document.getElementById('pauseTourBtn').addEventListener('click', togglePause);
+        document.getElementById('stopTourBtn').addEventListener('click', stopTour);
+
+        stopBtn.disabled = true;
+        pauseBtn.disabled = true;
+        progressEl.textContent = `0 / ${markers.length}`;
+    </script>
+</body>
+</html>
