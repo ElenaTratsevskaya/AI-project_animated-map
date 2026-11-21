@@ -3,7 +3,7 @@ Objects in St. Petersburg associated with the name of Mayakovsky
 
 ### Карта выполнена на **html** c помощью **AI**<br><br>
 
-🔗[Файл 𝗵𝘁𝗺𝗹 залит в открытый доступ.](https://polite-pavlova-2dc9f6.netlify.app/ ) <br><br> 
+🔗[Файл 𝗵𝘁𝗺𝗹 залит в открытый доступ.](https://elenatratsevskaya.github.io/AI-project_animated-map/index.html) <br><br> 
 
 ---
 
